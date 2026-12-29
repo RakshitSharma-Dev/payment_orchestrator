@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-11-19T19:42:19+00:00",
+  "command": "loadtest/measure.py --base-url http://localhost:18080 --simulator-url http://localhost:18081 --k6 /tmp/opencode/tools/k6 --rate 50 --duration 60s --no-chaos --label 'local WSL baseline'",
+  "label": "local WSL baseline",
+  "environment": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpu_count": 6,
+    "python": "3.14.4"
+  },
+  "scenario": {
+    "rate": 50,
+    "duration": "60s",
+    "warmup_s": 10.0,
+    "psp": "psp-a",
+    "chaos": false,
+    "success_threshold": 0.95,
+    "p95_threshold_ms": 500.0
+  },
+  "k6": {
+    "exit_code": 0,
+    "throughput_rps": 49.99370552259865,
+    "p95_ms": 30.826704,
+    "p99_ms": 99.723458,
+    "avg_ms": 28.347201416861072,
+    "payment_success_rate": 0.9950016661112963,
+    "payment_failed_rate": 0.004998333888703766,
+    "http_failure_rate": 0.0,
+    "check_rate": 0.9975008330556481,
+    "total_requests": 3001.0
+  },
+  "breaker": {
+    "open_after_s": null,
+    "final_state": null
+  },
+  "chaos": {
+    "before": {
+      "psp": "psp-a",
+      "failureRate": 0.02,
+      "latencyMs": 20,
+      "timeoutRate": 0.0,
+      "down": false
+    },
+    "during": null,
+    "after": null
+  },
+  "passed": true,
+  "summary_path": "n/a (raw summary was overwritten by the later chaos run)"
+}

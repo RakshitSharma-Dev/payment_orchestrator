@@ -1,0 +1,20 @@
+target/
+*.class
+.idea/
+*.iml
+.vscode/
+.DS_Store
+.env
+*.log
+
+# jqwik
+.jqwik-database
+**/.jqwik-database
+
+# load test results
+loadtest/results/*
+!loadtest/results/.gitkeep
+
+# Python
+__pycache__/
+*.pyc

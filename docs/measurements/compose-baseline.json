@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-11-29T16:17:35+00:00",
+  "command": "'loadtest\\measure.py' --docker --no-chaos --label 'compose baseline (Postgres 16)'",
+  "label": "compose baseline (Postgres 16)",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu_count": 18,
+    "python": "3.13.0"
+  },
+  "scenario": {
+    "rate": 50,
+    "duration": "60s",
+    "warmup_s": 10.0,
+    "psp": "psp-a",
+    "chaos": false,
+    "success_threshold": 0.95,
+    "p95_threshold_ms": 500.0
+  },
+  "k6": {
+    "exit_code": 0,
+    "throughput_rps": 49.99072324430904,
+    "p95_ms": 53.347329,
+    "p99_ms": 113.985842,
+    "avg_ms": 40.383607924358664,
+    "payment_success_rate": 0.9940019993335555,
+    "payment_failed_rate": 0.005998000666444518,
+    "http_failure_rate": 0.0,
+    "check_rate": 0.9970009996667777,
+    "total_requests": 3001.0
+  },
+  "breaker": {
+    "initial_state": 0.0,
+    "open_after_s": null,
+    "final_state": null
+  },
+  "chaos": {
+    "before": {
+      "psp": "psp-a",
+      "failureRate": 0.02,
+      "latencyMs": 20,
+      "timeoutRate": 0.0,
+      "down": false
+    },
+    "during": null,
+    "after": null
+  },
+  "passed": true,
+  "summary_path": "D:\\C\\payment_orchestrator\\loadtest\\results\\summary.json"
+}

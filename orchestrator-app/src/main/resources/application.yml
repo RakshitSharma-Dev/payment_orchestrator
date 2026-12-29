@@ -1,0 +1,71 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: payment-orchestrator
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/payments}
+    username: ${SPRING_DATASOURCE_USERNAME:payments}
+    password: ${SPRING_DATASOURCE_PASSWORD:payments}
+  flyway:
+    enabled: true
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: payment-orchestrator
+
+app:
+  auth:
+    merchants:
+      merchant-a: key-a
+      merchant-b: key-b
+  psp:
+    simulator-url: ${APP_PSP_SIMULATORURL:http://localhost:8081}
+    names:
+      - psp-a
+      - psp-b
+      - psp-c
+    connect-timeout-ms: 300
+    read-timeout-ms: 800
+    max-retries: 2
+    exploration-share: 0.05
+    routing-strategy: SUCCESS_RATE   # SUCCESS_RATE | THOMPSON
+    breaker-min-attempts: 20
+    breaker-failure-threshold: 0.5
+    breaker-open-ms: 30000
+    breaker-probe-count: 3
+    stats-window-seconds: 60
+    stats-max-attempts: 100
+  reconciliation:
+    enabled: true
+    interval-ms: 5000
+    min-age-seconds: 10
+    batch-size: 50
+
+  anomaly:
+    enabled: true
+    check-interval-ms: 10000
+    alpha: 0.3          # EWMA smoothing: higher = more reactive to spikes
+    z-threshold: 2.5    # alert when rate drops > 2.5 sigma below EWMA
+
+  webhook:
+    dispatch-interval-ms: 5000   # how often the delivery loop polls the outbox
+
+  audit:
+    enabled: true
+    interval-ms: 300000          # compare ledger against PSP settlements every 5 minutes
+
+logging:
+  level:
+    io.payments.orchestrator: INFO

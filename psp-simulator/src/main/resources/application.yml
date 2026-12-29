@@ -1,0 +1,28 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: psp-simulator
+
+simulator:
+  psps:
+    - psp-a
+    - psp-b
+    - psp-c
+  default-failure-rate: 0.02
+  default-latency-ms: 20
+  timeout-delay-ms: 3000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: psp-simulator
+
+logging:
+  level:
+    io.payments.simulator: INFO

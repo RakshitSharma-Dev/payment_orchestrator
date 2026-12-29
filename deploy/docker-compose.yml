@@ -1,0 +1,116 @@
+name: payment-orchestrator
+
+x-orchestrator: &orchestrator
+  build:
+    context: ..
+    dockerfile: Dockerfile
+  environment:
+    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/payments
+    SPRING_DATASOURCE_USERNAME: payments
+    SPRING_DATASOURCE_PASSWORD: payments
+    APP_PSP_SIMULATORURL: http://psp-simulator:8081
+  depends_on:
+    postgres:
+      condition: service_healthy
+    psp-simulator:
+      condition: service_started
+  healthcheck:
+    test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health >/dev/null"]
+    interval: 5s
+    timeout: 3s
+    retries: 20
+    start_period: 20s
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: payments
+      POSTGRES_USER: payments
+      POSTGRES_PASSWORD: payments
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payments -d payments"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  psp-simulator:
+    build:
+      context: ..
+      dockerfile: Dockerfile.simulator
+    ports:
+      - "8081:8081"
+
+  orchestrator-1:
+    <<: *orchestrator
+
+  orchestrator-2:
+    <<: *orchestrator
+
+  orchestrator-lb:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      orchestrator-1:
+        condition: service_healthy
+      orchestrator-2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/nginx-health >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - orchestrator-1
+      - orchestrator-2
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+  k6:
+    image: grafana/k6:0.54.0
+    profiles: ["loadtest"]
+    volumes:
+      - ../loadtest:/scripts:ro
+      - ../loadtest/results:/results
+    environment:
+      BASE_URL: http://orchestrator-lb:8080
+      API_KEY: key-a
+      RATE: "50"
+      DURATION: 60s
+      SUCCESS_THRESHOLD: "0.95"
+      P95_MS: "500"
+      SUMMARY_PATH: /results/summary.json
+    command: ["run", "/scripts/payments.js"]
+    depends_on:
+      orchestrator-lb:
+        condition: service_healthy
+
+volumes:
+  pgdata:

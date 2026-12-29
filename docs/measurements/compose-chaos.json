@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-11-29T16:18:44+00:00",
+  "command": "'loadtest\\measure.py' --docker --label 'compose chaos (Postgres 16)'",
+  "label": "compose chaos (Postgres 16)",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu_count": 18,
+    "python": "3.13.0"
+  },
+  "scenario": {
+    "rate": 50,
+    "duration": "60s",
+    "warmup_s": 10.0,
+    "psp": "psp-a",
+    "chaos": true,
+    "success_threshold": 0.95,
+    "p95_threshold_ms": 500.0
+  },
+  "k6": {
+    "exit_code": 0,
+    "throughput_rps": 49.984851452839926,
+    "p95_ms": 50.936733,
+    "p99_ms": 111.836722,
+    "avg_ms": 39.97958463112305,
+    "payment_success_rate": 0.9953348883705432,
+    "payment_failed_rate": 0.004665111629456847,
+    "http_failure_rate": 0.0,
+    "check_rate": 0.9976674441852715,
+    "total_requests": 3001.0
+  },
+  "breaker": {
+    "initial_state": 0.0,
+    "open_after_s": 26.254281044006348,
+    "final_state": 2.0
+  },
+  "chaos": {
+    "before": {
+      "psp": "psp-a",
+      "failureRate": 0.02,
+      "latencyMs": 20,
+      "timeoutRate": 0.0,
+      "down": false
+    },
+    "during": {
+      "psp": "psp-a",
+      "failureRate": 0.0,
+      "latencyMs": 0,
+      "timeoutRate": 0.0,
+      "down": true
+    },
+    "after": {
+      "psp": "psp-a",
+      "failureRate": 0.02,
+      "latencyMs": 20,
+      "timeoutRate": 0.0,
+      "down": false
+    }
+  },
+  "passed": true,
+  "summary_path": "D:\\C\\payment_orchestrator\\loadtest\\results\\summary.json"
+}
